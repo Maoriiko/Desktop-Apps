@@ -1,0 +1,41 @@
+<Window x:Class="FileOrganizer.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FileOrganizer.ViewModels"
+        Title="File Organizer &amp; Duplicate Finder" Height="600" Width="900">
+  <Window.DataContext><vm:MainViewModel/></Window.DataContext>
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+      <TextBox Text="{Binding ScanPath}" Width="500" Padding="6" Margin="0,0,8,0"/>
+      <Button Content="Browse" Command="{Binding BrowseFolderCommand}" Padding="10,6" Margin="0,0,8,0"/>
+      <Button Content="Scan for Duplicates" Command="{Binding ScanCommand}" IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}" Padding="10,6" Background="#3498DB" Foreground="White" BorderThickness="0"/>
+    </StackPanel>
+    <ProgressBar DockPanel.Dock="Top" Value="{Binding Progress}" Maximum="100" Height="6" Margin="0,0,0,8"/>
+    <StatusBar DockPanel.Dock="Bottom"><StatusBarItem><TextBlock Text="{Binding StatusText}"/></StatusBarItem>
+      <StatusBarItem><TextBlock Text="{Binding ReclaimableBytes, StringFormat='Reclaimable: {0:N0} bytes'}"/></StatusBarItem>
+    </StatusBar>
+    <DataGrid ItemsSource="{Binding Duplicates}" AutoGenerateColumns="False" CanUserAddRows="False">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Hash (first 8)" Binding="{Binding Hash, Converter={StaticResource TruncateConverter}}" Width="80"/>
+        <DataGridTextColumn Header="Size" Binding="{Binding SizeBytes, StringFormat='{}{0:N0} B'}" Width="80"/>
+        <DataGridTextColumn Header="Count" Binding="{Binding Files.Count}" Width="50"/>
+        <DataGridTemplateColumn Header="Files" Width="*">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <ItemsControl ItemsSource="{Binding Files}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" MaxWidth="500"/>
+                      <Button Content="Delete" CommandParameter="{Binding}" Margin="8,0,0,0" Padding="4,1" Background="#E74C3C" Foreground="White" BorderThickness="0"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>

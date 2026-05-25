@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+*.suo
+.DS_Store
+appsettings.Development.json
+*.log

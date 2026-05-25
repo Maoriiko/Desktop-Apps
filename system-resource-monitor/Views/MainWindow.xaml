@@ -1,0 +1,43 @@
+<Window x:Class="ResourceMonitor.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        xmlns:vm="clr-namespace:ResourceMonitor.ViewModels"
+        Title="System Resource Monitor" Height="500" Width="800" Background="#0F1117">
+  <Window.DataContext><vm:MonitorViewModel/></Window.DataContext>
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+      <Border Background="#1A1D27" CornerRadius="8" Padding="16,10" Margin="0,0,12,0" Width="160">
+        <StackPanel>
+          <TextBlock Text="CPU Usage" Foreground="#718096" FontSize="11"/>
+          <TextBlock Text="{Binding CpuPercent, StringFormat='{}{0:F1}%'}" Foreground="#63B3ED" FontSize="26" FontWeight="Bold"/>
+        </StackPanel>
+      </Border>
+      <Border Background="#1A1D27" CornerRadius="8" Padding="16,10" Margin="0,0,12,0" Width="160">
+        <StackPanel>
+          <TextBlock Text="RAM Used (MB)" Foreground="#718096" FontSize="11"/>
+          <TextBlock Text="{Binding RamUsedMb, StringFormat='{}{0:F0} MB'}" Foreground="#68D391" FontSize="26" FontWeight="Bold"/>
+        </StackPanel>
+      </Border>
+      <Border Background="#1A1D27" CornerRadius="8" Padding="16,10" Margin="0,0,12,0" Width="160">
+        <StackPanel>
+          <TextBlock Text="Processes" Foreground="#718096" FontSize="11"/>
+          <TextBlock Text="{Binding ProcessCount}" Foreground="#FBD38D" FontSize="26" FontWeight="Bold"/>
+        </StackPanel>
+      </Border>
+      <Border Background="#1A1D27" CornerRadius="8" Padding="16,10" Width="160">
+        <StackPanel>
+          <TextBlock Text="Threads" Foreground="#718096" FontSize="11"/>
+          <TextBlock Text="{Binding ThreadCount}" Foreground="#FC8181" FontSize="26" FontWeight="Bold"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <Border Grid.Row="1" Background="#1A1D27" CornerRadius="8" Padding="16">
+      <lvc:CartesianChart Series="{Binding Series}"/>
+    </Border>
+  </Grid>
+</Window>

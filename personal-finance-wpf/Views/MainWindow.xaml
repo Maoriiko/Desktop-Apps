@@ -1,0 +1,96 @@
+<Window x:Class="FinanceApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        xmlns:vm="clr-namespace:FinanceApp.ViewModels"
+        Title="Personal Finance Tracker" Height="700" Width="1100"
+        Background="#F0F2F5">
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header summary cards -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+            <Border Background="#2ECC71" CornerRadius="8" Padding="16,12" Margin="0,0,12,0" Width="180">
+                <StackPanel>
+                    <TextBlock Text="Total Income" Foreground="White" FontSize="12"/>
+                    <TextBlock Text="{Binding TotalIncome, StringFormat='${0:F2}'}" Foreground="White" FontSize="22" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+            <Border Background="#E74C3C" CornerRadius="8" Padding="16,12" Margin="0,0,12,0" Width="180">
+                <StackPanel>
+                    <TextBlock Text="Total Expenses" Foreground="White" FontSize="12"/>
+                    <TextBlock Text="{Binding TotalExpenses, StringFormat='${0:F2}'}" Foreground="White" FontSize="22" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+            <Border Background="#3498DB" CornerRadius="8" Padding="16,12" Width="180">
+                <StackPanel>
+                    <TextBlock Text="Net Balance" Foreground="White" FontSize="12"/>
+                    <TextBlock Text="{Binding NetBalance, StringFormat='${0:F2}'}" Foreground="White" FontSize="22" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Add transaction form -->
+        <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Month:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox Text="{Binding SelectedMonth, UpdateSourceTrigger=PropertyChanged}" Width="100" Margin="0,0,16,0" Padding="4"/>
+                <ComboBox SelectedValue="{Binding NewType}" Width="100" Margin="0,0,8,0" Padding="4">
+                    <ComboBoxItem Content="Expense"/>
+                    <ComboBoxItem Content="Income"/>
+                </ComboBox>
+                <TextBox Text="{Binding NewAmount, UpdateSourceTrigger=PropertyChanged}" Width="100" Margin="0,0,8,0" Padding="4" Tag="Amount"/>
+                <TextBox Text="{Binding NewCategory, UpdateSourceTrigger=PropertyChanged}" Width="120" Margin="0,0,8,0" Padding="4" Tag="Category"/>
+                <TextBox Text="{Binding NewDescription, UpdateSourceTrigger=PropertyChanged}" Width="160" Margin="0,0,8,0" Padding="4" Tag="Description"/>
+                <Button Content="Add Transaction" Command="{Binding AddTransactionCommand}" Padding="12,6" Background="#3498DB" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0"/>
+                <Button Content="Refresh" Command="{Binding LoadDataCommand}" Padding="12,6" Background="#95A5A6" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main content -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Transaction list -->
+            <Border Background="White" CornerRadius="8" Padding="16" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Transactions" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <DataGrid ItemsSource="{Binding Transactions}" AutoGenerateColumns="False" CanUserAddRows="False" GridLinesVisibility="Horizontal" BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat=yyyy-MM-dd}" Width="90"/>
+                            <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="70"/>
+                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="100"/>
+                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat='${0:F2}'}" Width="80"/>
+                            <DataGridTemplateColumn Header="Action" Width="60">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Del" Command="{Binding DataContext.DeleteTransactionCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Padding="4,2" Background="#E74C3C" Foreground="White" BorderThickness="0"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <!-- Chart -->
+            <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="16">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Expenses by Category" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <lvc:PieChart Series="{Binding ChartSeries}" LegendPosition="Bottom"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
